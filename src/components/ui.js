@@ -4,6 +4,8 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
+  View,
 } from "react-native";
 import { colors, radius, shadow } from "../theme";
 
@@ -162,7 +164,31 @@ export function Loading({ label }) {
   return (
     <View style={styles.center}>
       <ActivityIndicator size="large" color={colors.primary} />
-      {label ? <Text style={[styles.muted, { marginTop: 12 }]}>{label}</Text> : null}
+      {label ? (
+        <Text style={[styles.muted, { marginTop: 12 }]}>{label}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function Field({ label, error, style, hint, ...props }) {
+  return (
+    <View style={[{ marginBottom: 14 }, style]}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <TextInput
+        placeholderTextColor={colors.muted}
+        style={[
+          styles.input,
+          props.multiline && { minHeight: 80, textAlignVertical: "top" },
+          error && { borderColor: colors.danger },
+        ]}
+        {...props}
+      />
+      {error ? (
+        <Text style={styles.error}>{error}</Text>
+      ) : hint ? (
+        <Text style={styles.hint}>{hint}</Text>
+      ) : null}
     </View>
   );
 }

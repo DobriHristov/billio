@@ -1,12 +1,24 @@
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { useAuth } from "../context/AuthContext";
+import { Loading } from "../components/ui";
 import { colors } from "../theme";
+import { Text, View } from "react-native";
 
 import WelcomeScreen from "../sreens/auth/WelcomeScreen";
 import LoginScreen from "../sreens/auth/LoginScreen";
 import RegisterScreen from "../sreens/auth/RegisterScreen";
+import ReceiptsListScreen from "../sreens/receipts/ReceiptsListScreen";
+import StatsScreen from "../sreens/stats/StatsScreen";
+import CardsListScreen from "../sreens/cards/CardsListScreen";
+import ProfileScreen from "../sreens/profile/ProfileScreen";
 
 const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+const ReceiptsStack = createNativeStackNavigator();
+const CardsStack = createNativeStackNavigator();
 
 const theme = {
   ...DefaultTheme,
@@ -24,27 +36,134 @@ const stackOpts = {
 };
 
 export default function RootNavigator() {
+  const { session, initializing } = useAuth();
+
+  if (initializing) return <Loading />;
+
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator screenOptions={stackOpts}>
-        <>
+        {session ? (
           <Stack.Screen
-            name="Welcome"
-            component={WelcomeScreen}
+            name="Main"
+            component={MainTabs}
             options={{ headerShown: false }}
           />
-          <Stack.Screen
-            name="Login"
-            component={LoginScreen}
-            options={{ title: "Вход" }}
-          />
-          <Stack.Screen
-            name="Register"
-            component={RegisterScreen}
-            options={{ title: "Регистрация" }}
-          />
-        </>
+        ) : (
+          <>
+            <Stack.Screen
+              name="Welcome"
+              component={WelcomeScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Login"
+              component={LoginScreen}
+              options={{ title: "Вход" }}
+            />
+            <Stack.Screen
+              name="Register"
+              component={RegisterScreen}
+              options={{ title: "Регистрация" }}
+            />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );
 }
+
+function MainTabs() {
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, 8);
+
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarLabelStyle: { fontWeight: "700", fontSize: 11 },
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.line,
+          height: 62 + bottom,
+          paddingTop: 6,
+          paddingBottom: bottom,
+        },
+      }}
+    >
+      <Tab.Screen
+        name="ReceiptsTab"
+        component={ReceiptsNavigator}
+        options={{ title: "Начало", tabBarIcon: icon("🏠") }}
+      />
+      <Tab.Screen
+        name="StatsTab"
+        component={StatsScreen}
+        options={{
+          title: "Статистика",
+          tabBarIcon: icon("📊"),
+          headerShown: true,
+          ...stackOpts,
+        }}
+      />
+      <Tab.Screen
+        name="CardsTab"
+        component={CardsNavigator}
+        options={{ title: "Карти", tabBarIcon: icon("💳") }}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileScreen}
+        options={{
+          title: "Профил",
+          tabBarIcon: icon("👤"),
+          headerShown: true,
+          ...stackOpts,
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+function ReceiptsNavigator() {
+  return (
+    <ReceiptsStack.Navigator screenOptions={stackOpts}>
+      <ReceiptsStack.Screen
+        name="ReceiptsList"
+        component={ReceiptsListScreen}
+        options={{ headerShown: false }}
+      />
+    </ReceiptsStack.Navigator>
+  );
+}
+
+function CardsNavigator() {
+  return (
+    <CardsStack.Navigator screenOptions={stackOpts}>
+      <CardsStack.Screen
+        name="CardsList"
+        component={CardsListScreen}
+        options={{ title: "Карти за отстъпки" }}
+      />
+    </CardsStack.Navigator>
+  );
+}
+
+const icon =
+  (glyph) =>
+  ({ focused }) => (
+    <View
+      style={{
+        width: 46,
+        height: 30,
+        borderRadius: 15,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: focused ? colors.primarySoft : "transparent",
+      }}
+    >
+      <Text style={{ fontSize: 19, opacity: focused ? 1 : 0.55 }}>{glyph}</Text>
+    </View>
+  );
