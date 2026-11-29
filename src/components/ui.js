@@ -1,0 +1,168 @@
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+} from "react-native";
+import { colors, radius, shadow } from "../theme";
+
+export function Button({
+  title,
+  onPress,
+  variant = "primary",
+  loading,
+  disabled,
+  style,
+  icon,
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || loading}
+      style={({ pressed }) => [
+        styles.btn,
+        styles[`btn_${variant}`],
+        (pressed || disabled) && {
+          opacity: 0.75,
+          transform: [{ scale: 0.99 }],
+        },
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator
+          color={variant === "primary" ? colors.white : colors.primary}
+        />
+      ) : (
+        <Text style={[styles.btnText, styles[`btnText_${variant}`]]}>
+          {icon ? `${icon}  ` : ""}
+          {title}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
+export const Logo = ({ size = 64 }) => (
+  <Image
+    source={require("../../assets/logo.png")}
+    style={{ width: size, height: size, borderRadius: size * 0.24 }}
+  />
+);
+
+export const styles = StyleSheet.create({
+  btn: {
+    borderRadius: 16,
+    paddingVertical: 15,
+    paddingHorizontal: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  btn_primary: { backgroundColor: colors.primary, ...shadow },
+  btn_secondary: { backgroundColor: colors.primarySoft },
+  btn_accent: { backgroundColor: colors.accent },
+  btn_ghost: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  btn_danger: { backgroundColor: colors.dangerSoft },
+  btnText: { fontSize: 16, fontWeight: "700" },
+  btnText_primary: { color: colors.white },
+  btnText_secondary: { color: colors.primary },
+  btnText_accent: { color: colors.ink },
+  btnText_ghost: { color: colors.ink },
+  btnText_danger: { color: colors.danger },
+  label: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.muted,
+    marginBottom: 6,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+  },
+  input: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  error: { color: colors.danger, fontSize: 13, marginTop: 4 },
+  hint: { color: colors.muted, fontSize: 12, marginTop: 4 },
+  errorBig: {
+    color: colors.ink,
+    fontSize: 18,
+    fontWeight: "800",
+    marginVertical: 6,
+  },
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+  muted: { color: colors.muted, fontSize: 14 },
+  h1: {
+    fontSize: 30,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.5,
+  },
+  h2: {
+    fontSize: 19,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.2,
+  },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginRight: 8,
+  },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { color: colors.ink, fontWeight: "600" },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: radius,
+    padding: 16,
+    ...shadow,
+  },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  emptyIcon: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: colors.accentSoft,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  stat: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  statValue: { fontSize: 20, fontWeight: "800", color: colors.ink },
+  statLabel: { fontSize: 12, color: colors.muted, marginTop: 2 },
+});
+
+export function Loading({ label }) {
+  return (
+    <View style={styles.center}>
+      <ActivityIndicator size="large" color={colors.primary} />
+      {label ? <Text style={[styles.muted, { marginTop: 12 }]}>{label}</Text> : null}
+    </View>
+  );
+}
