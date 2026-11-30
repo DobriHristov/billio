@@ -10,9 +10,16 @@ import { Text, View } from "react-native";
 import WelcomeScreen from "../sreens/auth/WelcomeScreen";
 import LoginScreen from "../sreens/auth/LoginScreen";
 import RegisterScreen from "../sreens/auth/RegisterScreen";
+
 import ReceiptsListScreen from "../sreens/receipts/ReceiptsListScreen";
+
 import StatsScreen from "../sreens/stats/StatsScreen";
+
 import CardsListScreen from "../sreens/cards/CardsListScreen";
+import CardDetailsScreen from "../sreens/cards/CardDetailsScreen";
+import CardFormScreen from "../sreens/cards/CardFormScreen";
+import ScanCardScreen from "../sreens/cards/ScanCardScreen";
+
 import ProfileScreen from "../sreens/profile/ProfileScreen";
 
 const Stack = createNativeStackNavigator();
@@ -147,10 +154,26 @@ function CardsNavigator() {
         component={CardsListScreen}
         options={{ title: "Карти за отстъпки" }}
       />
+      <CardsStack.Screen
+        name="CardDetails"
+        component={CardDetailsScreen}
+        options={{ title: "Карта" }}
+      />
+      <CardsStack.Screen
+        name="CardForm"
+        component={CardFormScreen}
+        options={({ route }) => ({
+          title: route.params?.id ? "Редакция на карта" : "Нова карта",
+        })}
+      />
+      <CardsStack.Screen
+        name="ScanCard"
+        component={ScanCardScreen}
+        options={{ title: "Сканирай карта" }}
+      />
     </CardsStack.Navigator>
   );
 }
-
 const icon =
   (glyph) =>
   ({ focused }) => (

@@ -6,6 +6,7 @@ import {
   Text,
   TextInput,
   View,
+  ScrollView,
 } from "react-native";
 import { colors, radius, shadow } from "../theme";
 
@@ -188,6 +189,73 @@ export function Field({ label, error, style, hint, ...props }) {
         <Text style={styles.error}>{error}</Text>
       ) : hint ? (
         <Text style={styles.hint}>{hint}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export const Card = ({ children, style }) => (
+  <View style={[styles.card, style]}>{children}</View>
+);
+
+export function ErrorView({ message, onRetry }) {
+  return (
+    <View style={styles.center}>
+      <Text style={{ fontSize: 40 }}>😕</Text>
+      <Text style={styles.errorBig}>Възникна грешка</Text>
+      <Text style={[styles.muted, { textAlign: "center" }]}>{message}</Text>
+      {onRetry ? (
+        <Button
+          title="Опитай отново"
+          onPress={onRetry}
+          style={{ marginTop: 16 }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+export function Chips({ options, value, onChange, style }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={[{ marginBottom: 14, flexGrow: 0 }, style]}
+    >
+      {options.map((o) => {
+        const key = o.key ?? o;
+        const active = key === value;
+        return (
+          <Pressable
+            key={key}
+            onPress={() => onChange(key)}
+            style={[styles.chip, active && styles.chipActive]}
+          >
+            <Text style={[styles.chipText, active && { color: colors.white }]}>
+              {o.icon ? `${o.icon} ` : ""}
+              {o.label ?? o}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+export function Empty({ icon = "🧾", title, subtitle, action }) {
+  return (
+    <View style={[styles.center, { paddingVertical: 48 }]}>
+      <View style={styles.emptyIcon}>
+        <Text style={{ fontSize: 34 }}>{icon}</Text>
+      </View>
+      <Text style={[styles.h2, { textAlign: "center" }]}>{title}</Text>
+      {subtitle ? (
+        <Text style={[styles.muted, { textAlign: "center", marginTop: 6 }]}>
+          {subtitle}
+        </Text>
+      ) : null}
+      {action ? (
+        <View style={{ marginTop: 18, alignSelf: "stretch" }}>{action}</View>
       ) : null}
     </View>
   );
