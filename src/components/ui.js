@@ -260,3 +260,18 @@ export function Empty({ icon = "🧾", title, subtitle, action }) {
     </View>
   );
 }
+
+export const SectionTitle = ({ children, right }) => (
+  <View
+    style={{
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginTop: 22,
+      marginBottom: 10,
+    }}
+  >
+    <Text style={styles.h2}>{children}</Text>
+    {right}
+  </View>
+);

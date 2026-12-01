@@ -15,6 +15,8 @@ import ReceiptsListScreen from "../sreens/receipts/ReceiptsListScreen";
 
 import StatsScreen from "../sreens/stats/StatsScreen";
 
+import PeopleScreen from "../sreens/split/PeopleScreen";
+
 import CardsListScreen from "../sreens/cards/CardsListScreen";
 import CardDetailsScreen from "../sreens/cards/CardDetailsScreen";
 import CardFormScreen from "../sreens/cards/CardFormScreen";
@@ -112,6 +114,17 @@ function MainTabs() {
           title: "Статистика",
           tabBarIcon: icon("📊"),
           headerShown: true,
+          ...stackOpts,
+        }}
+      />
+      <Tab.Screen
+        name="PeopleTab"
+        component={PeopleScreen}
+        options={{
+          title: "Хора",
+          tabBarIcon: icon("👥"),
+          headerShown: true,
+          headerTitle: "Хора и групи",
           ...stackOpts,
         }}
       />

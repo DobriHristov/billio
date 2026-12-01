@@ -99,6 +99,18 @@ export const brandOf = (key) => {
 
 export const detectBrand = (text) => {
   const t = String(text || "").toLowerCase();
+
   if (!t) return null;
+
   return CARD_BRANDS.find((b) => t.includes(b.key.toLowerCase()))?.key ?? null;
+};
+
+export const money = (n) => `${Number(n || 0).toFixed(2)} €`;
+
+export const formatDate = (iso) => {
+  if (!iso) return "";
+
+  const [y, m, d] = iso.slice(0, 10).split("-");
+
+  return `${d}.${m}.${y}`;
 };
