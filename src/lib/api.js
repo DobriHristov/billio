@@ -1,3 +1,4 @@
+import { decode } from "base64-arraybuffer";
 import { readStoredSession, supabase } from "./supabase";
 import { withCache } from "./cache";
 import { flushQueue, offlineable, patchCache, uuid } from "./offline";
@@ -15,6 +16,14 @@ const userId = async () => {
   if (!u) throw new Error("Не сте влезли в профила си.");
   return u.id;
 };
+
+export const toNum = (v) => {
+  const n = Number(String(v ?? "").replace(",", "."));
+
+  return Number.isFinite(n) ? n : 0;
+};
+
+const round2 = (n) => Math.round(n * 100) / 100;
 
 /* ---------- Loyalty cards ---------- */
 export const listCards = withCache(
@@ -227,8 +236,20 @@ export const saveSplit = offlineable(
   },
 );
 
+export const getParticipants = withCache(
+  (rid) => `participants:${rid}`,
+  async (rid) =>
+    check(
+      await supabase
+        .from("receipt_participants")
+        .select("person_id")
+        .eq("receipt_id", rid),
+    ).map((r) => r.person_id),
+);
+
 export const splitReceipts = withCache(
   async () => `splits:${await userId()}`,
+
   async () =>
     check(
       await supabase
@@ -253,6 +274,176 @@ export const listReceipts = withCache(
         .order("created_at", { ascending: false }),
     ),
 );
+
+export const getReceipt = withCache(
+  (id) => `receipt:${id}`,
+
+  async (id) =>
+    check(
+      await supabase
+        .from("receipts")
+        .select("*, receipt_items(*)")
+        .eq("id", id)
+        .order("created_at", { referencedTable: "receipt_items" })
+        .single(),
+    ),
+);
+
+const runSaveReceipt = async ({
+  isNew,
+  row,
+  items,
+  participants,
+  photoBase64,
+}) => {
+  const r = { ...row };
+
+  if (photoBase64)
+    r.photo_path = await uploadReceiptPhoto(photoBase64, r.user_id);
+
+  const saved = check(
+    await supabase.from("receipts").upsert(r).select().single(),
+  );
+
+  await patchCache(`offlineFull:${r.user_id}`, (l) =>
+    (l ?? []).filter((x) => x.id !== r.id),
+  );
+
+  check(
+    await supabase.from("receipt_items").delete().eq("receipt_id", saved.id),
+  );
+
+  if (items.length) check(await supabase.from("receipt_items").insert(items));
+
+  if (participants) {
+    check(
+      await supabase
+        .from("receipt_participants")
+        .delete()
+        .eq("receipt_id", saved.id),
+    );
+
+    if (participants.length)
+      check(
+        await supabase.from("receipt_participants").insert(
+          participants.map((person_id) => ({
+            receipt_id: saved.id,
+            person_id,
+            user_id: r.user_id,
+          })),
+        ),
+      );
+  }
+
+  return saved;
+};
+
+const saveReceiptOp = offlineable(
+  "saveReceipt",
+  runSaveReceipt,
+
+  async ({ row, items, participants }) => {
+    const local = {
+      ...row,
+      _pending: true,
+      created_at: new Date().toISOString(),
+    };
+
+    await patchCache(`receipt:${row.id}`, () => ({
+      ...local,
+      receipt_items: items,
+    }));
+
+    await patchCache(`receipts:${row.user_id}`, (list) =>
+      [
+        { ...local, receipt_items: [{ count: items.length }] },
+        ...(list ?? []).filter((x) => x.id !== row.id),
+      ].sort((x, y) =>
+        y.purchase_date > x.purchase_date
+          ? 1
+          : y.purchase_date < x.purchase_date
+            ? -1
+            : 0,
+      ),
+    );
+
+    if (participants)
+      await patchCache(`participants:${row.id}`, () => participants);
+
+    await patchCache(`offlineFull:${row.user_id}`, (l) => [
+      ...(l ?? []).filter((x) => x.id !== row.id),
+      { ...local, receipt_items: items },
+    ]);
+
+    return local;
+  },
+);
+
+export async function saveReceipt(
+  id,
+  receipt,
+  items,
+  participants,
+  photoBase64,
+) {
+  const uid = await userId();
+  const rid = id ?? uuid();
+  const row = { ...receipt, id: rid, user_id: uid };
+  Object.keys(row).forEach((k) => row[k] === undefined && delete row[k]);
+  const pids = participants ?? null;
+  const rows = items.map((it) => {
+    const ids = (it.assigned_person_ids ?? []).filter(
+      (p) => !pids || pids.includes(p),
+    );
+    return {
+      id: uuid(),
+      receipt_id: rid,
+      user_id: uid,
+      name: it.name.trim(),
+      quantity: toNum(it.quantity) || 1,
+      price: round2(toNum(it.price)),
+      discount: round2(Math.abs(toNum(it.discount))),
+      category: it.category,
+      assigned_person_ids: ids,
+      assigned_person_id: ids[0] ?? null,
+    };
+  });
+
+  return saveReceiptOp({
+    isNew: !id,
+    row,
+    items: rows,
+    participants: pids,
+    photoBase64: photoBase64 ?? null,
+  });
+}
+
+export async function uploadReceiptPhoto(base64, owner) {
+  const uid = owner ?? (await userId());
+  const path = `${uid}/${Date.now()}.jpg`;
+
+  check(
+    await supabase.storage
+      .from("receipts")
+      .upload(path, decode(base64), { contentType: "image/jpeg" }),
+  );
+
+  return path;
+}
+
+export const photoUrl = async (path) => {
+  if (!path) return null;
+
+  try {
+    const { data } = await supabase.storage
+      .from("receipts")
+      .createSignedUrl(path, 3600);
+
+    return data?.signedUrl ?? null;
+  } catch {
+    return null;
+  }
+};
 
 /* ---------- Profile ---------- */
 export const getProfile = withCache(

@@ -12,6 +12,7 @@ import LoginScreen from "../sreens/auth/LoginScreen";
 import RegisterScreen from "../sreens/auth/RegisterScreen";
 
 import ReceiptsListScreen from "../sreens/receipts/ReceiptsListScreen";
+import ReceiptFormScreen from "../sreens/receipts/ReceiptFormScreen";
 
 import StatsScreen from "../sreens/stats/StatsScreen";
 
@@ -154,6 +155,17 @@ function ReceiptsNavigator() {
         name="ReceiptsList"
         component={ReceiptsListScreen}
         options={{ headerShown: false }}
+      />
+      <ReceiptsStack.Screen
+        name="ReceiptForm"
+        component={ReceiptFormScreen}
+        options={({ route }) => ({
+          title: route.params?.id
+            ? "Редакция"
+            : route.params?.scanned
+              ? "Провери данните"
+              : "Нова покупка",
+        })}
       />
     </ReceiptsStack.Navigator>
   );

@@ -9,6 +9,7 @@ import {
   ScrollView,
 } from "react-native";
 import { colors, radius, shadow } from "../theme";
+import { CATEGORIES } from "../utils/constants";
 
 export function Button({
   title,
@@ -299,3 +300,7 @@ export function Progress({ value, color = colors.primary, height = 8 }) {
     </View>
   );
 }
+
+export const CategoryPicker = ({ value, onChange }) => (
+  <Chips options={CATEGORIES} value={value} onChange={onChange} />
+);
