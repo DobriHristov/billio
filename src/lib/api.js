@@ -239,3 +239,35 @@ export const splitReceipts = withCache(
         .order("purchase_date", { ascending: false }),
     ),
 );
+
+/* ---------- Receipts ---------- */
+export const listReceipts = withCache(
+  async () => `receipts:${await userId()}`,
+
+  async () =>
+    check(
+      await supabase
+        .from("receipts")
+        .select("*, receipt_items(count)")
+        .order("purchase_date", { ascending: false })
+        .order("created_at", { ascending: false }),
+    ),
+);
+
+/* ---------- Profile ---------- */
+export const getProfile = withCache(
+  async () => `profile:${await userId()}`,
+
+  async () => {
+    const uid = await userId();
+    const row = check(
+      await supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
+    );
+
+    if (row) return row;
+
+    return check(
+      await supabase.from("profiles").insert({ id: uid }).select().single(),
+    );
+  },
+);

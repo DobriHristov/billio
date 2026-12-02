@@ -275,3 +275,27 @@ export const SectionTitle = ({ children, right }) => (
     {right}
   </View>
 );
+
+export function Progress({ value, color = colors.primary, height = 8 }) {
+  const pct = Math.max(0, Math.min(1, value || 0));
+
+  return (
+    <View
+      style={{
+        height,
+        borderRadius: height,
+        backgroundColor: colors.line,
+        overflow: "hidden",
+      }}
+    >
+      <View
+        style={{
+          width: `${pct * 100}%`,
+          height,
+          backgroundColor: color,
+          borderRadius: height,
+        }}
+      />
+    </View>
+  );
+}

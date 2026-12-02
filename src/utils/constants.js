@@ -114,3 +114,31 @@ export const formatDate = (iso) => {
 
   return `${d}.${m}.${y}`;
 };
+
+export const CATEGORIES = [
+  { key: "food", icon: "🥦", label: "Храна", color: "#1F6F5C" },
+  { key: "drinks", icon: "🥤", label: "Напитки", color: "#3B82A0" },
+  { key: "household", icon: "🧴", label: "Домакинство", color: "#8A6BB8" },
+  { key: "fuel", icon: "⛽", label: "Гориво", color: "#E8A33D" },
+  { key: "health", icon: "💊", label: "Здраве", color: "#C2412D" },
+  { key: "clothes", icon: "👕", label: "Дрехи", color: "#D16BA5" },
+  { key: "tech", icon: "💻", label: "Техника", color: "#4B5563" },
+  { key: "other", icon: "📦", label: "Други", color: "#9CA3AF" },
+];
+
+export const categoryOf = (key) =>
+  CATEGORIES.find((c) => c.key === key) ?? CATEGORIES.at(-1);
+
+export const greeting = () => {
+  const h = new Date().getHours();
+
+  return h < 11 ? "Добро утро" : h < 18 ? "Добър ден" : "Добър вечер";
+};
+
+export const toISODate = (d) => {
+  const x = new Date(d);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+};
+
+export const monthStart = (d = new Date()) =>
+  toISODate(new Date(d.getFullYear(), d.getMonth(), 1));
