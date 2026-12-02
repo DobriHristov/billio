@@ -13,6 +13,7 @@ import RegisterScreen from "../sreens/auth/RegisterScreen";
 
 import ReceiptsListScreen from "../sreens/receipts/ReceiptsListScreen";
 import ReceiptFormScreen from "../sreens/receipts/ReceiptFormScreen";
+import ReceiptDetailsScreen from "../sreens/receipts/ReceiptDetailsScreen";
 
 import StatsScreen from "../sreens/stats/StatsScreen";
 
@@ -166,6 +167,11 @@ function ReceiptsNavigator() {
               ? "Провери данните"
               : "Нова покупка",
         })}
+      />
+      <ReceiptsStack.Screen
+        name="ReceiptDetails"
+        component={ReceiptDetailsScreen}
+        options={{ title: "Бележка" }}
       />
     </ReceiptsStack.Navigator>
   );

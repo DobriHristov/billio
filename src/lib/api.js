@@ -418,6 +418,23 @@ export async function saveReceipt(
   });
 }
 
+export const deleteReceipt = offlineable(
+  "deleteReceipt",
+  async (id) => check(await supabase.from("receipts").delete().eq("id", id)),
+
+  async (id) => {
+    const uid = await userId();
+
+    await patchCache(`receipts:${uid}`, (l) =>
+      (l ?? []).filter((x) => x.id !== id),
+    );
+
+    await patchCache(`offlineFull:${uid}`, (l) =>
+      (l ?? []).filter((x) => x.id !== id),
+    );
+  },
+);
+
 export async function uploadReceiptPhoto(base64, owner) {
   const uid = owner ?? (await userId());
   const path = `${uid}/${Date.now()}.jpg`;
