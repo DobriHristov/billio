@@ -145,10 +145,10 @@ export const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: colors.accentSoft,
+    // backgroundColor: colors.accentSoft,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
+    // marginBottom: 14,
   },
   stat: {
     flex: 1,
@@ -303,4 +303,24 @@ export function Progress({ value, color = colors.primary, height = 8 }) {
 
 export const CategoryPicker = ({ value, onChange }) => (
   <Chips options={CATEGORIES} value={value} onChange={onChange} />
+);
+
+export const Stat = ({ label, value, icon, tone = "card" }) => (
+  <View
+    style={[
+      styles.stat,
+      tone === "soft" && {
+        backgroundColor: colors.primarySoft,
+        borderColor: colors.primarySoft,
+      },
+    ]}
+  >
+    {icon ? (
+      <Text style={{ fontSize: 18, marginBottom: 6 }}>{icon}</Text>
+    ) : null}
+    <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+      {value}
+    </Text>
+    <Text style={styles.statLabel}>{label}</Text>
+  </View>
 );

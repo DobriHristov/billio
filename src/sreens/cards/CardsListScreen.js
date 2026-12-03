@@ -49,6 +49,7 @@ export default function CardsListScreen({ navigation }) {
               <Button
                 title="Сканирай"
                 icon="📷"
+                variant="secondary"
                 style={{ flex: 1 }}
                 onPress={() => navigation.navigate("ScanCard")}
               />

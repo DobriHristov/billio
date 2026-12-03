@@ -87,9 +87,10 @@ export default function ReceiptsListScreen({ navigation }) {
           alignItems: "center",
           gap: 12,
           marginBottom: 18,
+          marginLeft: 10,
         }}
       >
-        <Logo size={44} />
+        {/* <Logo size={44} /> */}
         <View style={{ flex: 1 }}>
           <Text style={styles.muted}>
             {greeting()}
@@ -147,29 +148,33 @@ export default function ReceiptsListScreen({ navigation }) {
         <Button
           title="Сканирай"
           icon="📸"
-          variant="accent"
-          style={{ flex: 1.3 }}
+          variant="secondary"
+          style={{ flex: 1 }}
           onPress={() => navigation.navigate("ScanReceipt")}
         />
         <Button
           title="Ръчно"
           icon="✍️"
-          variant="ghost"
+          variant="secondary"
           style={{ flex: 1 }}
           onPress={() => navigation.navigate("ReceiptForm")}
         />
       </View>
 
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="🔎  Търси по магазин"
-        placeholderTextColor={colors.muted}
-        style={[styles.input, { marginTop: 18 }]}
-      />
-      <Text style={[styles.h2, { marginTop: 20, marginBottom: 10 }]}>
-        Последни покупки
-      </Text>
+      {receipts.length ? (
+        <>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="🔎  Търси по магазин"
+            placeholderTextColor={colors.muted}
+            style={[styles.input, { marginTop: 18 }]}
+          />
+          <Text style={[styles.h2, { marginTop: 20, marginBottom: 10 }]}>
+            Последни покупки
+          </Text>
+        </>
+      ) : null}
     </View>
   );
 

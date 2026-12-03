@@ -240,43 +240,49 @@ export default function PeopleScreen() {
           })}
         </Card>
       )}
+
       {people.length ? (
         <Text style={[styles.muted, { fontSize: 12, marginTop: 6 }]}>
           Задръж върху човек, за да го изтриеш.
         </Text>
       ) : null}
 
-      <SectionTitle>Групи</SectionTitle>
-      {groups.map((g) => (
-        <Card
-          key={g.id}
-          style={{
-            marginBottom: 10,
-            flexDirection: "row",
-            alignItems: "center",
-          }}
-        >
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{ fontWeight: "800", color: colors.ink, fontSize: 16 }}
+      {groups.length ? (
+        <>
+          <SectionTitle>Групи</SectionTitle>
+          {groups.map((g) => (
+            <Card
+              key={g.id}
+              style={{
+                marginBottom: 10,
+                flexDirection: "row",
+                alignItems: "center",
+              }}
             >
-              👥 {g.name}
-            </Text>
-            <Text style={styles.muted} numberOfLines={1}>
-              {g.split_group_members
-                .map((m) => people.find((p) => p.id === m.person_id)?.name)
-                .filter(Boolean)
-                .join(", ")}
-            </Text>
-          </View>
-          <Pressable onPress={() => editGroup(g)} hitSlop={10}>
-            <Text style={{ fontSize: 18, marginHorizontal: 8 }}>✏️</Text>
-          </Pressable>
-          <Pressable onPress={() => removeGroup(g)} hitSlop={10}>
-            <Text style={{ fontSize: 18 }}>🗑</Text>
-          </Pressable>
-        </Card>
-      ))}
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{ fontWeight: "800", color: colors.ink, fontSize: 16 }}
+                >
+                  👥 {g.name}
+                </Text>
+                <Text style={styles.muted} numberOfLines={1}>
+                  {g.split_group_members
+                    .map((m) => people.find((p) => p.id === m.person_id)?.name)
+                    .filter(Boolean)
+                    .join(", ")}
+                </Text>
+              </View>
+              <Pressable onPress={() => editGroup(g)} hitSlop={10}>
+                <Text style={{ fontSize: 18, marginHorizontal: 8 }}>✏️</Text>
+              </Pressable>
+              <Pressable onPress={() => removeGroup(g)} hitSlop={10}>
+                <Text style={{ fontSize: 18 }}>🗑</Text>
+              </Pressable>
+            </Card>
+          ))}
+        </>
+      ) : null}
+
       {people.length ? (
         <Card>
           <Text style={[styles.h2, { marginBottom: 10 }]}>
@@ -318,6 +324,7 @@ export default function PeopleScreen() {
           />
         </Card>
       ) : null}
+      
     </KeyboardAwareScrollView>
   );
 }

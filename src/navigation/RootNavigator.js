@@ -18,6 +18,7 @@ import ReceiptDetailsScreen from "../sreens/receipts/ReceiptDetailsScreen";
 import StatsScreen from "../sreens/stats/StatsScreen";
 
 import PeopleScreen from "../sreens/split/PeopleScreen";
+import SplitBillScreen from "../sreens/split/SplitBillScreen";
 
 import CardsListScreen from "../sreens/cards/CardsListScreen";
 import CardDetailsScreen from "../sreens/cards/CardDetailsScreen";
@@ -172,6 +173,16 @@ function ReceiptsNavigator() {
         name="ReceiptDetails"
         component={ReceiptDetailsScreen}
         options={{ title: "Бележка" }}
+      />
+      <ReceiptsStack.Screen
+        name="SplitBill"
+        component={SplitBillScreen}
+        options={{ title: "Раздели сметката" }}
+      />
+      <ReceiptsStack.Screen
+        name="People"
+        component={PeopleScreen}
+        options={{ title: "Хора и групи" }}
       />
     </ReceiptsStack.Navigator>
   );

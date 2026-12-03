@@ -1,7 +1,13 @@
 import { decode } from "base64-arraybuffer";
 import { readStoredSession, supabase } from "./supabase";
-import { withCache } from "./cache";
-import { flushQueue, offlineable, patchCache, uuid } from "./offline";
+import { withCache, cacheGet } from "./cache";
+import {
+  flushQueue,
+  offlineable,
+  patchCache,
+  uuid,
+  isNetworkError,
+} from "./offline";
 
 export { flushQueue };
 
@@ -479,3 +485,38 @@ export const getProfile = withCache(
     );
   },
 );
+
+/* ---------- Stats ---------- */
+const offlineReceipts = async () =>
+  (await cacheGet(`offlineFull:${await userId()}`)) ?? [];
+
+const periodBase = withCache(
+  async (from, to) => `period:${await userId()}:${from}:${to}`,
+
+  async (from, to) =>
+    check(
+      await supabase
+        .from("receipts")
+        .select("*, receipt_items(*)")
+        .gte("purchase_date", from)
+        .lte("purchase_date", to),
+    ),
+);
+
+const mergeOffline = (rows, extra) => [
+  ...rows.filter((r) => !extra.some((x) => x.id === r.id)),
+  ...extra,
+];
+
+export async function receiptsInPeriod(from, to) {
+  const extra = (await offlineReceipts()).filter(
+    (r) => r.purchase_date >= from && r.purchase_date <= to,
+  );
+
+  const rows = await periodBase(from, to).catch((e) => {
+    if (extra.length || isNetworkError(e)) return [];
+    throw e;
+  });
+
+  return mergeOffline(rows, extra);
+}
