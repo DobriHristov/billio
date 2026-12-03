@@ -474,6 +474,7 @@ export const getProfile = withCache(
 
   async () => {
     const uid = await userId();
+
     const row = check(
       await supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
     );
@@ -485,6 +486,36 @@ export const getProfile = withCache(
     );
   },
 );
+
+const updateProfileOp = offlineable(
+  "updateProfile",
+  async (uid, row) =>
+    check(
+      await supabase
+        .from("profiles")
+        .update(row)
+        .eq("id", uid)
+        .select()
+        .single(),
+    ),
+
+  async (uid, row) => {
+    let out;
+    await patchCache(
+      `profile:${uid}`,
+      (p) => (out = { ...(p ?? { id: uid }), ...row }),
+    );
+
+    return out;
+  },
+);
+
+export async function updateProfile(patch) {
+  return updateProfileOp(await userId(), {
+    ...patch,
+    updated_at: new Date().toISOString(),
+  });
+}
 
 /* ---------- Stats ---------- */
 const offlineReceipts = async () =>
@@ -515,6 +546,27 @@ export async function receiptsInPeriod(from, to) {
 
   const rows = await periodBase(from, to).catch((e) => {
     if (extra.length || isNetworkError(e)) return [];
+    throw e;
+  });
+
+  return mergeOffline(rows, extra);
+}
+
+const summaryBase = withCache(
+  async () => `summary:${await userId()}`,
+
+  async () =>
+    check(
+      await supabase
+        .from("receipts")
+        .select("total, discount_total, store, purchase_date"),
+    ),
+);
+
+export async function allTimeSummary() {
+  const extra = await offlineReceipts();
+  const rows = await summaryBase().catch((e) => {
+    if (isNetworkError(e)) return [];
     throw e;
   });
 
