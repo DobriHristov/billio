@@ -14,6 +14,7 @@ import RegisterScreen from "../sreens/auth/RegisterScreen";
 import ReceiptsListScreen from "../sreens/receipts/ReceiptsListScreen";
 import ReceiptFormScreen from "../sreens/receipts/ReceiptFormScreen";
 import ReceiptDetailsScreen from "../sreens/receipts/ReceiptDetailsScreen";
+import ScanReceiptScreen from "../sreens/receipts/ScanReceiptScreen";
 
 import StatsScreen from "../sreens/stats/StatsScreen";
 
@@ -183,6 +184,11 @@ function ReceiptsNavigator() {
         name="People"
         component={PeopleScreen}
         options={{ title: "Хора и групи" }}
+      />
+      <ReceiptsStack.Screen
+        name="ScanReceipt"
+        component={ScanReceiptScreen}
+        options={{ title: "Сканирай бележка" }}
       />
     </ReceiptsStack.Navigator>
   );

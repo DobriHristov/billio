@@ -468,6 +468,36 @@ export const photoUrl = async (path) => {
   }
 };
 
+export async function scanReceiptPhoto(base64) {
+  const base = process.env.EXPO_PUBLIC_API_URL;
+
+  if (!base)
+    throw new Error("Липсва EXPO_PUBLIC_API_URL във файла .env (виж README).");
+
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+
+  if (!token) throw new Error("Влезте отново в профила си.");
+
+  const res = await fetch(
+    `${base.replace(/\/$/, "")}/api/public/scan-receipt`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ image: base64 }),
+    },
+  );
+
+  const body = await res.json().catch(() => ({}));
+
+  if (!res.ok) throw new Error(body.error || `Грешка ${res.status}`);
+
+  return body;
+}
+
 /* ---------- Profile ---------- */
 export const getProfile = withCache(
   async () => `profile:${await userId()}`,
