@@ -151,7 +151,9 @@ export default function PeopleScreen() {
         />
       }
     >
-      <SectionTitle>Хора</SectionTitle>
+      <View style={{ marginTop: -22 }}>
+        <SectionTitle>Хора</SectionTitle>
+      </View>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
         <TextInput
           value={name}
@@ -242,7 +244,16 @@ export default function PeopleScreen() {
       )}
 
       {people.length ? (
-        <Text style={[styles.muted, { fontSize: 12, marginTop: 6 }]}>
+        <Text
+          style={[
+            styles.muted,
+            {
+              fontSize: 12,
+              marginTop: 6,
+              paddingBottom: groups.length ? 0 : 22,
+            },
+          ]}
+        >
           Задръж върху човек, за да го изтриеш.
         </Text>
       ) : null}
@@ -324,7 +335,6 @@ export default function PeopleScreen() {
           />
         </Card>
       ) : null}
-      
     </KeyboardAwareScrollView>
   );
 }

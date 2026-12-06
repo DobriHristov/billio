@@ -135,7 +135,13 @@ function MainTabs() {
       <Tab.Screen
         name="CardsTab"
         component={CardsNavigator}
-        options={{ title: "Карти", tabBarIcon: icon("💳") }}
+        options={{
+          title: "Карти",
+          tabBarIcon: icon("💳"),
+          headerShown: true,
+          headerTitle: "Карти за отстъпки",
+          ...stackOpts,
+        }}
       />
       <Tab.Screen
         name="ProfileTab"
@@ -200,7 +206,7 @@ function CardsNavigator() {
       <CardsStack.Screen
         name="CardsList"
         component={CardsListScreen}
-        options={{ title: "Карти за отстъпки" }}
+        options={{ headerShown: false }}
       />
       <CardsStack.Screen
         name="CardDetails"

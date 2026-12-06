@@ -11,50 +11,6 @@ import {
 import { colors, radius, shadow } from "../theme";
 import { CATEGORIES } from "../utils/constants";
 
-export function Button({
-  title,
-  onPress,
-  variant = "primary",
-  loading,
-  disabled,
-  style,
-  icon,
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled || loading}
-      style={({ pressed }) => [
-        styles.btn,
-        styles[`btn_${variant}`],
-        (pressed || disabled) && {
-          opacity: 0.75,
-          transform: [{ scale: 0.99 }],
-        },
-        style,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator
-          color={variant === "primary" ? colors.white : colors.primary}
-        />
-      ) : (
-        <Text style={[styles.btnText, styles[`btnText_${variant}`]]}>
-          {icon ? `${icon}  ` : ""}
-          {title}
-        </Text>
-      )}
-    </Pressable>
-  );
-}
-
-export const Logo = ({ size = 64 }) => (
-  <Image
-    source={require("../../assets/logo.png")}
-    style={{ width: size, height: size, borderRadius: size * 0.24 }}
-  />
-);
-
 export const styles = StyleSheet.create({
   btn: {
     borderRadius: 16,
@@ -161,6 +117,50 @@ export const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: "800", color: colors.ink },
   statLabel: { fontSize: 12, color: colors.muted, marginTop: 2 },
 });
+
+export function Button({
+  title,
+  onPress,
+  variant = "primary",
+  loading,
+  disabled,
+  style,
+  icon,
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || loading}
+      style={({ pressed }) => [
+        styles.btn,
+        styles[`btn_${variant}`],
+        (pressed || disabled) && {
+          opacity: 0.75,
+          transform: [{ scale: 0.99 }],
+        },
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator
+          color={variant === "primary" ? colors.white : colors.primary}
+        />
+      ) : (
+        <Text style={[styles.btnText, styles[`btnText_${variant}`]]}>
+          {icon ? `${icon}  ` : ""}
+          {title}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
+export const Logo = ({ size = 64 }) => (
+  <Image
+    source={require("../../assets/logo.png")}
+    style={{ width: size, height: size, borderRadius: size * 0.24 }}
+  />
+);
 
 export function Loading({ label }) {
   return (

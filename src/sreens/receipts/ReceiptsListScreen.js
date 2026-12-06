@@ -26,7 +26,7 @@ import {
   money,
   monthStart,
 } from "../../utils/constants";
-import { colors, shadow } from "../../theme";
+import { colors } from "../../theme";
 
 export default function ReceiptsListScreen({ navigation }) {
   const [receipts, setReceipts] = useState(null);
@@ -86,17 +86,23 @@ export default function ReceiptsListScreen({ navigation }) {
           flexDirection: "row",
           alignItems: "center",
           gap: 12,
-          marginBottom: 18,
-          marginLeft: 10,
+          marginBottom: 32,
+          marginTop: 2,
         }}
       >
-        {/* <Logo size={44} /> */}
-        <View style={{ flex: 1 }}>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Text style={[styles.h2, { fontSize: 22 }]}>Billio</Text>
           <Text style={styles.muted}>
             {greeting()}
             {firstName ? `, ${firstName}` : ""} 👋
           </Text>
-          <Text style={[styles.h2, { fontSize: 22 }]}>Billio</Text>
         </View>
       </View>
 
@@ -105,7 +111,6 @@ export default function ReceiptsListScreen({ navigation }) {
           backgroundColor: colors.primary,
           borderRadius: 24,
           padding: 20,
-          ...shadow,
         }}
       >
         <Text style={{ color: colors.primarySoft, fontWeight: "600" }}>

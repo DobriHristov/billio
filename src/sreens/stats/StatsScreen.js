@@ -163,46 +163,6 @@ export default function StatsScreen() {
         />
       }
     >
-      <Chips
-        options={PERIODS}
-        value={period}
-        onChange={(k) => {
-          setPeriod(k);
-          if (k === "custom") setPicker(0);
-        }}
-      />
-      {period === "custom" ? (
-        <View style={{ flexDirection: "row", gap: 10, marginBottom: 14 }}>
-          {[0, 1].map((i) => (
-            <Pressable
-              key={i}
-              onPress={() => setPicker(i)}
-              style={[styles.input, { flex: 1 }]}
-            >
-              <Text style={styles.label}>{i ? "До" : "От"}</Text>
-              <Text style={{ color: colors.ink, fontSize: 16 }}>
-                📅 {formatDate(toISODate(custom[i]))}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-      {picker !== null ? (
-        <DateTimePicker
-          value={custom[picker]}
-          mode="date"
-          maximumDate={new Date()}
-          onChange={(e, d) => {
-            const i = picker;
-            setPicker(Platform.OS === "ios" ? i : null);
-            if (d)
-              setCustom((c) =>
-                i === 0 ? [d, d > c[1] ? d : c[1]] : [d < c[0] ? d : c[0], d],
-              );
-          }}
-        />
-      ) : null}
-
       {!s ? (
         <Loading />
       ) : (
@@ -214,25 +174,33 @@ export default function StatsScreen() {
               padding: 20,
             }}
           >
-            <Text style={{ color: colors.primarySoft }}>
+            <Text style={{ color: colors.primarySoft, fontWeight: "600" }}>
               {formatDate(fromIso)} – {formatDate(toIso)}
             </Text>
+
             <Text
               style={{
                 color: colors.white,
-                fontSize: 36,
+                fontSize: 38,
                 fontWeight: "800",
+                marginVertical: 4,
                 letterSpacing: -1,
-                marginTop: 4,
               }}
             >
               {money(s.total)}
             </Text>
-            <Text style={{ color: colors.primarySoft }}>
+
+            <Text
+              style={{
+                color: colors.primarySoft,
+                marginBottom: budget && period === "month" ? 12 : 0,
+              }}
+            >
               {s.count} покупки · {money(s.perDay)} на ден
             </Text>
+
             {budget && period === "month" ? (
-              <View style={{ marginTop: 12 }}>
+              <>
                 <Progress
                   value={s.total / budget}
                   color={s.total > budget ? colors.danger : colors.accent}
@@ -244,23 +212,68 @@ export default function StatsScreen() {
                     fontSize: 13,
                   }}
                 >
-                  {Math.round((s.total / budget) * 100)}% от месечния бюджет
+                  {s.total > budget
+                    ? `Над бюджета с ${money(s.total - budget)}`
+                    : `Остават ${money(budget - s.total)} от бюджет ${money(budget)}`}
                 </Text>
-              </View>
+              </>
             ) : null}
           </View>
 
-          <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <Stat icon="🧾" label="Средно на бележка" value={money(s.avg)}/>
-            <Stat
-              icon="🎉"
-              label="Спестени"
-              value={money(s.saved)}
+          <View style={{ marginTop: 15 }}>
+            <Chips
+              options={PERIODS}
+              value={period}
+              onChange={(k) => {
+                setPeriod(k);
+                if (k === "custom") setPicker(0);
+              }}
             />
+
+            {period === "custom" ? (
+              <View style={{ flexDirection: "row", gap: 10, marginBottom: 10 }}>
+                {[0, 1].map((i) => (
+                  <Pressable
+                    key={i}
+                    onPress={() => setPicker(i)}
+                    style={[styles.input, { flex: 1 }]}
+                  >
+                    <Text style={styles.label}>{i ? "До" : "От"}</Text>
+                    <Text style={{ color: colors.ink, fontSize: 16 }}>
+                      📅 {formatDate(toISODate(custom[i]))}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+
+            {picker !== null ? (
+              <DateTimePicker
+                value={custom[picker]}
+                mode="date"
+                maximumDate={new Date()}
+                onChange={(e, d) => {
+                  const i = picker;
+                  setPicker(Platform.OS === "ios" ? i : null);
+                  if (d) {
+                    setCustom((c) =>
+                      i === 0
+                        ? [d, d > c[1] ? d : c[1]]
+                        : [d < c[0] ? d : c[0], d],
+                    );
+                  }
+                }}
+              />
+            ) : null}
+          </View>
+
+          <View style={{ flexDirection: "row", gap: 10, marginTop: 0 }}>
+            <Stat icon="🧾" label="Средно на бележка" value={money(s.avg)} />
+            <Stat icon="🎉" label="Спестени" value={money(s.saved)} />
           </View>
           <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
-            <Stat icon="💳" label="С карта" value={money(s.card)}/>
-            <Stat icon="💶" label="В брой" value={money(s.total - s.card)}/>
+            <Stat icon="💳" label="С карта" value={money(s.card)} />
+            <Stat icon="💶" label="В брой" value={money(s.total - s.card)} />
           </View>
 
           {s.count === 0 ? (
