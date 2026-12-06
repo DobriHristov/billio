@@ -15,10 +15,39 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.dhristov95.billio"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Разрешете камерата, за да сканирате касови бележки и карти."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Разрешете достъп до снимките, за да прикачите бележка."
+        }
+      ],
+      "expo-sharing"
+    ],
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F4F7FC"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "95e081eb-5f75-45ed-934d-d1496a7ec79a"
+      }
+    },
+    "owner": "dhristov95"
   }
 }
