@@ -1,4 +1,4 @@
-# Billio — Project Overview
+# Billio
 
 A mobile application for scanning cash receipts, tracking spending, splitting bills and keeping loyalty cards.
 
@@ -233,7 +233,7 @@ Every error is shown under its field in red, and a failed save shows an alert wi
 Changes in `.env` need a restart: `npx expo start -c`.
 
 ## Project structure
-
+```
 src/
   components/   UI kit, Barcode (EAN-13 / Code 128 / QR), LoyaltyCard, Avatar, SplitPeople
   context/      AuthContext (session, sign in / sign up / sign out)
@@ -245,3 +245,4 @@ src/
 assets/         icon, adaptive icon, splash, favicon
 supabase/schema.sql   database schema and RLS policies
 eas.json        build profiles
+```
